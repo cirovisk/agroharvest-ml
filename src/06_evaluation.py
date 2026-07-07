@@ -10,7 +10,7 @@ import seaborn as sns
 from pathlib import Path
 from sklearn.metrics import confusion_matrix, classification_report
 
-# Configuração de caminhos
+# Path configuration
 ML_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ML_DIR / "outputs" / "data"
 MODELS_DIR = ML_DIR / "outputs" / "models"
@@ -32,7 +32,7 @@ def main():
     print("ETAPA 5: Avaliação, Métricas e Geração de Visualizações")
     print("=" * 60)
 
-    # 1. Carregar dados de teste
+    # 1. Load test data
     X_test_reg = load_pkl("X_test.pkl").copy()
     X_test_reg_scaled = load_pkl("X_test_scaled.pkl").copy()
     y_test_reg = load_pkl("y_test_reg.pkl").copy()
@@ -44,12 +44,12 @@ def main():
     label_encoder = load_pkl("label_encoder.pkl")
     class_names = label_encoder.classes_
 
-    # 2. Carregar modelos de regressão
+    # 2. Load regression models
     mlp_reg = load_model("mlp_regressor.pkl")
     rf_reg = load_model("random_forest_regressor.pkl")
     xgb_reg = load_model("xgboost_regressor.pkl")
 
-    # 3. Carregar modelos de classificação
+    # 3. Load classification models
     nb_clf = load_model("naive_bayes.pkl")
     knn_clf = load_model("k-nn.pkl")
     mlp_clf = load_model("mlp_classifier.pkl")
@@ -57,9 +57,9 @@ def main():
 
     sns.set_theme(style="whitegrid")
 
-    # --- VISUALIZAÇÕES DE REGRESSÃO ---
+    # --- REGRESSION VISUALIZATIONS ---
 
-    # Gráfico 1: Real vs Predito do Melhor Regressor (Random Forest)
+    # Chart 1: Actual vs predicted for the best regressor (Random Forest)
     print("Gerando gráfico Real vs Predito...")
     y_pred_rf = rf_reg.predict(X_test_reg)
     plt.figure(figsize=(8, 8))
@@ -74,7 +74,7 @@ def main():
     plt.close()
     print(f"✓ Salvo: {fig1_path}")
 
-    # Gráfico 2: Importância de Features (Random Forest)
+    # Chart 2: Feature importance (Random Forest)
     print("Gerando gráfico de importância das features...")
     importances = rf_reg.feature_importances_
     features = X_test_reg.columns
@@ -91,9 +91,9 @@ def main():
     plt.close()
     print(f"✓ Salvo: {fig2_path}")
 
-    # --- VISUALIZAÇÕES DE CLASSIFICAÇÃO ---
+    # --- CLASSIFICATION VISUALIZATIONS ---
 
-    # Gráfico 3: Matriz de Confusão do Melhor Classificador (k-NN)
+    # Chart 3: Confusion matrix for the best classifier (k-NN)
     print("Gerando matriz de confusão do k-NN...")
     y_pred_knn = knn_clf.predict(X_test_clf_scaled)
     cm_knn = confusion_matrix(y_test_clf, y_pred_knn)
@@ -109,7 +109,7 @@ def main():
     plt.close()
     print(f"✓ Salvo: {fig3_path}")
 
-    # Gráfico 4: Matriz de Confusão do Bagging MLP
+    # Chart 4: Confusion matrix for Bagging MLP
     print("Gerando matriz de confusão do Bagging MLP...")
     y_pred_bag = bag_clf.predict(X_test_clf_scaled)
     cm_bag = confusion_matrix(y_test_clf, y_pred_bag)
@@ -125,7 +125,7 @@ def main():
     plt.close()
     print(f"✓ Salvo: {fig4_path}")
 
-    # 4. Exibir relatórios detalhados no terminal
+    # 4. Display detailed reports in the terminal
     print("\n" + "=" * 60)
     print("Relatório de Classificação k-NN:")
     print("=" * 60)

@@ -4,9 +4,9 @@ services:
       context: .
       dockerfile: Dockerfile
     volumes:
-      # Mapear o diretório de ML
+      # Map the ML directory
       - .:/app
-      # Mapear o repositório de dados para manter caminhos absolutos iguais
+      # Map the data repository to keep absolute paths unchanged
       - /home/demonduck/Projects/Pessoais/portfolio/cultivares-duckdb:/home/demonduck/Projects/Pessoais/portfolio/cultivares-duckdb
     user: "1000:1000"
     environment:

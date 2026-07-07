@@ -1,24 +1,24 @@
 # AgroHarvest ML
 
-Predição de produtividade agrícola e classificação de desempenho para municípios brasileiros.  
-Selecione o idioma:
+Agricultural yield prediction and performance classification for Brazilian municipalities.  
+Select a language:
 
 - [Português](./README.pt-BR.md)
 - [English](./README.en.md)
 
-## Destaques
+## Highlights
 
-- Modelagem supervisionada para regressão e classificação multiclasse
-- Integração de dados públicos de agricultura, clima e safra
-- Pipeline reproduzível com Docker e DuckDB
-- Relatório científico completo em `docs/artigo_cientifico_agroharvest_ml.pdf`
+- Supervised modeling for regression and multiclass classification
+- Integration of public agriculture, climate, and crop data
+- Reproducible pipeline with Docker and DuckDB
+- Full scientific report in `docs/artigo_cientifico_agroharvest_ml.pdf`
 
 ## Stack
 
-Python, DuckDB, Apache Parquet, scikit-learn, PySpark, Docker, Docker Compose e GitHub Actions.
+Python, DuckDB, Apache Parquet, scikit-learn, PySpark, Docker, Docker Compose, and GitHub Actions.
 
-## Estrutura
+## Structure
 
-- `src/`: ETL, análise exploratória, pré-processamento, treino e avaliação
-- `docs/`: artigo científico, banner e materiais de apoio
-- `outputs/`: resultados de experimentos e artefatos gerados
+- `src/`: ETL, exploratory analysis, preprocessing, training, and evaluation
+- `docs/`: scientific paper, banner, and supporting materials
+- `outputs/`: experiment results and generated artifacts

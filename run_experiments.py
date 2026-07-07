@@ -28,8 +28,8 @@ def solve_question_2():
     y_c2   = np.array(['B', 'A', 'B', 'B', 'B', 'B', 'B', 'A', 'B', 'B', 'A', 'B', 'B', 'B'])
     y_c3   = np.array(['A', 'A', 'A', 'A', 'B', 'B', 'B', 'A', 'A', 'A', 'B', 'B', 'A', 'B'])
     
-    # Calcular voto majoritário (Ensemble)
-    # Para cada amostra, contar ocorrências de A e B
+    # Calculate majority vote (ensemble)
+    # For each sample, count A and B occurrences
     y_ens = []
     for c1, c2, c3 in zip(y_c1, y_c2, y_c3):
         votes = [c1, c2, c3]
@@ -37,7 +37,7 @@ def solve_question_2():
         y_ens.append(majority)
     y_ens = np.array(y_ens)
     
-    # Exibir predições do Ensemble
+    # Display ensemble predictions
     print("Predições do Ensemble:")
     for idx, (real, c1, c2, c3, ens) in enumerate(zip(y_true, y_c1, y_c2, y_c3, y_ens), 1):
         status = "Correto" if real == ens else "Incorreto"
@@ -86,7 +86,7 @@ def solve_question_3():
     print(f"Atributos: {X.shape[1]}")
     print(f"Classes: {len(class_names)} {list(class_names)}")
     
-    # Definir validação cruzada
+    # Define cross-validation
     cv = StratifiedKFold(n_splits=10, shuffle=True, random_state=42)
     
     # Modelos base
@@ -112,7 +112,7 @@ def solve_question_3():
         print(f"Executando: {name}")
         print(f"--------------------------------------------------")
         
-        # Realizar validação cruzada
+        # Run cross-validation
         preds = cross_val_predict(model, X, y, cv=cv)
         
         acc = accuracy_score(y, preds)
@@ -129,8 +129,8 @@ def solve_question_3():
         print("Matriz de Confusão em LaTeX:")
         print(f"\\begin{{pmatrix}} {cm[0,0]} & {cm[0,1]} & {cm[0,2]} \\\\ {cm[1,0]} & {cm[1,1]} & {cm[1,2]} \\\\ {cm[2,0]} & {cm[2,1]} & {cm[2,2]} \\end{{pmatrix}}")
         
-        # Vamos estruturar os dados do classification report para facilitar LaTeX
-        # Extrair precision, recall, f1-score para cada classe e macro/weighted averages
+        # Structure the classification report data to simplify LaTeX output
+        # Extract precision, recall, and f1-score for each class plus macro/weighted averages
         cls_rep = classification_report(y, preds, target_names=class_names, output_dict=True)
         print("Tabela de Métricas em LaTeX:")
         for k in ['class_0', 'class_1', 'class_2', 'macro avg', 'weighted avg']:

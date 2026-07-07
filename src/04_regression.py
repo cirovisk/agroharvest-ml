@@ -10,7 +10,7 @@ from xgboost import XGBRegressor
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-# Configuração de caminhos
+# Path configuration
 ML_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ML_DIR / "outputs" / "data"
 MODELS_DIR = ML_DIR / "outputs" / "models"
@@ -28,7 +28,7 @@ def main():
     print("ETAPA 4 (Regressão): Modelagem de Produtividade Agrícola")
     print("=" * 60)
 
-    # 1. Carregar dados e garantir que sejam buffers mutáveis (.copy())
+    # 1. Load data and ensure mutable buffers (.copy())
     X_train = load_pkl("X_train.pkl").copy()
     X_test = load_pkl("X_test.pkl").copy()
     X_train_scaled = load_pkl("X_train_scaled.pkl").copy()
@@ -38,8 +38,8 @@ def main():
 
     print(f"Treino: {X_train.shape} | Teste: {X_test.shape}")
 
-    # 2. Definição dos Modelos e Param Grids
-    # Definimos um dicionário com os modelos, se necessitam de escala, grids de parâmetros e os estimadores base
+    # 2. Define models and parameter grids
+    # Define models, scaling requirements, parameter grids, and base estimators
     experiments = {
         "MLP Regressor": {
             "model": MLPRegressor(random_state=42, max_iter=2000),
@@ -75,11 +75,11 @@ def main():
     for name, exp in experiments.items():
         print(f"\n--- Treinando {name} ---")
         
-        # Selecionar dados de acordo com a sensibilidade de escala
+        # Select data according to scale sensitivity
         X_tr = X_train_scaled if exp["use_scaled"] else X_train
         X_te = X_test_scaled if exp["use_scaled"] else X_test
         
-        # A. Avaliação Base (sem tuning)
+        # A. Baseline evaluation (without tuning)
         print("  Treinando modelo base...")
         base_model = exp["model"]
         base_model.fit(X_tr, y_train)
@@ -91,7 +91,7 @@ def main():
         
         print(f"  [Base] MAE: {mae_base:.2f} | RMSE: {rmse_base:.2f} | R²: {r2_base:.4f}")
         
-        # B. GridSearchCV para ajuste de hiperparâmetros
+        # B. GridSearchCV for hyperparameter tuning
         print("  Buscando melhores hiperparâmetros (GridSearchCV)...")
         grid_search = GridSearchCV(
             estimator=exp["model"],
@@ -106,7 +106,7 @@ def main():
         
         print(f"  Melhores Parâmetros: {grid_search.best_params_}")
         
-        # Avaliação do melhor modelo
+        # Best model evaluation
         y_pred_best = best_model.predict(X_te)
         mae_best = mean_absolute_error(y_test, y_pred_best)
         rmse_best = np.sqrt(mean_squared_error(y_test, y_pred_best))
@@ -114,19 +114,19 @@ def main():
         
         print(f"  [Tuned] MAE: {mae_best:.2f} | RMSE: {rmse_best:.2f} | R²: {r2_best:.4f}")
         
-        # Salvar o modelo final
+        # Save the final model
         model_path = MODELS_DIR / f"{name.lower().replace(' ', '_')}.pkl"
         with open(model_path, "wb") as f:
             pickle.dump(best_model, f)
             
-        # Salvar métricas para comparação
+        # Save metrics for comparison
         metrics_summary[name] = {
             "base": {"mae": mae_base, "rmse": rmse_base, "r2": r2_base},
             "tuned": {"mae": mae_best, "rmse": rmse_best, "r2": r2_best},
             "best_params": grid_search.best_params_
         }
 
-    # 3. Salvar métricas consolidadas em JSON
+    # 3. Save consolidated metrics as JSON
     metrics_path = RESULTS_DIR / "regression_metrics.json"
     with open(metrics_path, "w") as f:
         json.dump(metrics_summary, f, indent=4)

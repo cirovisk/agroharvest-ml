@@ -6,7 +6,7 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, OneHotEncoder, LabelEncoder
 
-# Configuração de caminhos
+# Path configuration
 ML_DIR = Path(__file__).resolve().parent.parent
 INPUT_PATH = ML_DIR / "outputs" / "data" / "dataset_ml.csv"
 OUTPUT_DIR = ML_DIR / "outputs" / "data"
@@ -17,11 +17,11 @@ def preprocess_and_split():
     print("ETAPA 3: Pré-processamento e Divisão dos Dados (KDD)")
     print("=" * 60)
 
-    # 1. Carregar dados
+    # 1. Load data
     df = pd.read_csv(INPUT_PATH)
     print(f"Dataset carregado: {df.shape}")
 
-    # Remover variáveis irrelevantes ou 100% nulas
+    # Remove irrelevant or fully null variables
     drop_cols = ["id_municipio", "id_cultura", "ano", "codigo_ibge", "nome", "uf", 
                  "id_estacao_proxima", "distancia_estacao_km", "umidade_media_anual",
                  "valor_producao_mil_reais", "qtde_produzida_ton", "area_colhida_ha"]
@@ -29,8 +29,8 @@ def preprocess_and_split():
     df_clean = df.drop(columns=drop_cols)
     print(f"Colunas mantidas para ML: {list(df_clean.columns)}")
 
-    # 2. Criar classes de desempenho produtivo (discretização do target para classificação)
-    # Faremos isso calculando os percentis 33.3 e 66.6 dentro de cada cultura para garantir balanceamento estrito
+    # 2. Create productive performance classes (target discretization for classification)
+    # Calculate the 33.3 and 66.6 percentiles within each crop to enforce strict balancing
     df_clean["classe_desempenho"] = ""
     
     for cult in df_clean["cultura"].unique():
@@ -41,7 +41,7 @@ def preprocess_and_split():
         
         # Mapeamento:
         # Alta produtividade -> Alto Desempenho Produtivo
-        # Média produtividade -> Médio Desempenho Produtivo
+        # Average yield -> Medium Productive Performance
         # Baixa produtividade -> Baixo Desempenho Produtivo
         df_clean.loc[mask & (prod <= p33), "classe_desempenho"] = "Baixo"
         df_clean.loc[mask & (prod > p33) & (prod <= p66), "classe_desempenho"] = "Médio"
@@ -58,7 +58,7 @@ def preprocess_and_split():
     le = LabelEncoder()
     y_clf = le.fit_transform(df_clean["classe_desempenho"]) # Encode para 0, 1, 2
     
-    # Salvar classes do LabelEncoder para podermos decodificar depois
+    # Save LabelEncoder classes so they can be decoded later
     with open(OUTPUT_DIR / "label_encoder.pkl", "wb") as f:
         pickle.dump(le, f)
 
@@ -67,12 +67,12 @@ def preprocess_and_split():
     # 4. Splits de Treino/Teste (80% treino, 20% teste)
     print("\nRealizando splits Treino/Teste...")
     
-    # Split para Regressão (estratificado por cultura)
+    # Regression split (stratified by crop)
     X_train_raw, X_test_raw, y_train_reg, y_test_reg = train_test_split(
         X_raw, y_reg, test_size=0.2, random_state=42, stratify=X_raw["cultura"]
     )
     
-    # Split para Classificação (estratificado pela classe de desempenho + cultura)
+    # Classification split (stratified by performance class + crop)
     strat_col = X_raw["cultura"] + "_" + df_clean["classe_desempenho"]
     X_train_clf_raw, X_test_clf_raw, y_train_clf, y_test_clf = train_test_split(
         X_raw, y_clf, test_size=0.2, random_state=42, stratify=strat_col
@@ -84,11 +84,11 @@ def preprocess_and_split():
     print(f"\nFeatures Categóricas: {cat_cols}")
     print(f"Features Numéricas: {num_cols}")
 
-    # --- PROCESSAMENTO PARA REGRESSÃO ---
+    # --- REGRESSION PROCESSING ---
     ohe_reg = OneHotEncoder(sparse_output=False, drop="first")
     scaler_reg = StandardScaler()
     
-    # Fit e transform nos dados de regressão
+    # Fit and transform regression data
     X_train_cat_enc = ohe_reg.fit_transform(X_train_raw[cat_cols])
     X_test_cat_enc = ohe_reg.transform(X_test_raw[cat_cols])
     cat_feature_names = ohe_reg.get_feature_names_out(cat_cols)
@@ -109,17 +109,17 @@ def preprocess_and_split():
     X_train_scaled = pd.concat([df_train_num_scaled, df_train_cat_enc], axis=1)
     X_test_scaled = pd.concat([df_test_num_scaled, df_test_cat_enc], axis=1)
     
-    # Salvar o OneHotEncoder e o Scaler de Regressão
+    # Save the OneHotEncoder and regression scaler
     with open(OUTPUT_DIR / "one_hot_encoder.pkl", "wb") as f:
         pickle.dump(ohe_reg, f)
     with open(OUTPUT_DIR / "scaler.pkl", "wb") as f:
         pickle.dump(scaler_reg, f)
 
-    # --- PROCESSAMENTO PARA CLASSIFICAÇÃO ---
+    # --- CLASSIFICATION PROCESSING ---
     ohe_clf = OneHotEncoder(sparse_output=False, drop="first")
     scaler_clf = StandardScaler()
     
-    # Fit e transform nos dados de classificação
+    # Fit and transform classification data
     X_train_clf_cat_enc = ohe_clf.fit_transform(X_train_clf_raw[cat_cols])
     X_test_clf_cat_enc = ohe_clf.transform(X_test_clf_raw[cat_cols])
     cat_feature_names_clf = ohe_clf.get_feature_names_out(cat_cols)

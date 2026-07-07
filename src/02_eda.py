@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
 
-# Configuração de caminhos
+# Path configuration
 ML_DIR = Path(__file__).resolve().parent.parent
 INPUT_PATH = ML_DIR / "outputs" / "data" / "dataset_ml.csv"
 FIGURES_DIR = ML_DIR / "outputs" / "figures"
@@ -18,7 +18,7 @@ def main():
     print("ETAPA 2: Análise Exploratória de Dados (EDA)")
     print("=" * 60)
 
-    # 1. Carregar dados
+    # 1. Load data
     if not INPUT_PATH.exists():
         print(f"Erro: Arquivo {INPUT_PATH} não encontrado. Execute a Fase 1 primeiro.")
         return
@@ -26,7 +26,7 @@ def main():
     df = pd.read_csv(INPUT_PATH)
     print(f"Dataset carregado com sucesso. Formato: {df.shape}")
 
-    # 2. Estatísticas Descritivas Gerais
+    # 2. General descriptive statistics
     print("\n--- Estatísticas Descritivas ---")
     print(df[["area_plantada_ha", "produtividade_kg_ha", "precipitacao_anual_mm", "temp_media_anual", "risco_zarc_medio"]].describe())
 
@@ -36,10 +36,10 @@ def main():
     print("\n--- Distribuição por Cultura ---")
     print(df["cultura"].value_counts())
 
-    # 3. Gerar Gráficos
+    # 3. Generate charts
     sns.set_theme(style="whitegrid")
     
-    # Gráfico 1: Distribuição da Produtividade por Cultura (Histograma)
+    # Chart 1: Yield distribution by crop (histogram)
     plt.figure(figsize=(10, 6))
     sns.histplot(data=df, x="produtividade_kg_ha", hue="cultura", kde=True, bins=50, palette="viridis", multiple="stack")
     plt.title("Distribuição da Produtividade Agrícola por Cultura (2021)")
@@ -51,7 +51,7 @@ def main():
     plt.close()
     print(f"✓ Gráfico salvo: {fig1_path}")
 
-    # Gráfico 2: Boxplot de Produtividade por Região e Cultura
+    # Chart 2: Yield boxplot by region and crop
     plt.figure(figsize=(12, 7))
     sns.boxplot(data=df, x="regiao", y="produtividade_kg_ha", hue="cultura", palette="Set2")
     plt.title("Produtividade Agrícola por Região e Cultura")
@@ -63,7 +63,7 @@ def main():
     plt.close()
     print(f"✓ Gráfico salvo: {fig2_path}")
 
-    # Gráfico 3: Matriz de Correlação das Variáveis Numéricas
+    # Chart 3: Correlation matrix for numeric variables
     plt.figure(figsize=(12, 10))
     cols_corr = [
         "area_plantada_ha", "area_colhida_ha", "qtde_produzida_ton", 
@@ -80,7 +80,7 @@ def main():
     plt.close()
     print(f"✓ Gráfico salvo: {fig3_path}")
 
-    # Gráfico 4: Relação Temperatura Média vs Produtividade
+    # Chart 4: Average temperature vs yield relationship
     plt.figure(figsize=(10, 6))
     sns.scatterplot(data=df, x="temp_media_anual", y="produtividade_kg_ha", hue="cultura", alpha=0.5, palette="cool")
     plt.title("Temperatura Média Anual vs Produtividade")

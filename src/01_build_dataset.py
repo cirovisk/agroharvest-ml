@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-# Configurações de caminhos dinâmicos para portabilidade host/container
+# Dynamic path settings for host/container portability
 ML_DIR = Path(__file__).resolve().parent.parent
 AGRO_DIR = Path("/home/demonduck/Projects/Pessoais/portfolio/cultivares-duckdb")
 DB_PATH = AGRO_DIR / "data" / "storage" / "cultivares.duckdb"
@@ -14,7 +14,7 @@ OUTPUT_DATA_DIR = ML_DIR / "outputs" / "data"
 OUTPUT_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 def haversine_distance(lat1, lon1, lat2, lon2):
-    """Calcula a distância em km entre dois pontos geográficos."""
+    """Calculate the distance in km between two geographic points."""
     r = 6371.0 # Raio da Terra em km
     lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
     dlat = lat2 - lat1
@@ -28,14 +28,14 @@ def main():
     print("ETAPA 1: Construção do Dataset Analítico de Machine Learning")
     print("=" * 60)
 
-    # Mudar o diretório de trabalho para o Agroharvest-BRv2 para que as views do DuckDB encontrem os Parquets relativos
+    # Change the working directory to Agroharvest-BRv2 so DuckDB views can find relative Parquet paths
     os.chdir(str(AGRO_DIR))
 
-    # 1. Conexão com o DuckDB do Lakehouse
+    # 1. Connect to the Lakehouse DuckDB database
     print(f"Conectando ao banco DuckDB: {DB_PATH}")
     conn = duckdb.connect(str(DB_PATH), read_only=True)
 
-    # 2. Carregar dados das Dimensões e Fatos do Lakehouse
+    # 2. Load dimension and fact data from the Lakehouse
     print("Carregando tabelas do DuckDB...")
     df_pam = conn.execute("""
         SELECT 
@@ -125,10 +125,10 @@ def main():
     print(f"  Clima: {len(df_meteo)} registros diários")
     print(f"  ZARC: {len(df_zarc)} registros agregados")
 
-    # 3. Carregar coordenadas globais de todos os municípios do Brasil
+    # 3. Load global coordinates for all Brazilian municipalities
     print(f"Carregando coordenadas globais de {COORDS_PATH}...")
     df_coords = pd.read_csv(COORDS_PATH)
-    # Garantir que codigo_ibge seja string de 7 dígitos para join
+    # Ensure codigo_ibge is a seven-digit string for joins
     df_coords["codigo_ibge"] = df_coords["codigo_ibge"].astype(str)
     df_mun["codigo_ibge"] = df_mun["codigo_ibge"].astype(str)
 
@@ -140,16 +140,16 @@ def main():
         how="left"
     )
 
-    # Identificar quais municípios têm dados de meteorologia (estações de clima)
+    # Identify which municipalities have weather data (weather stations)
     estacoes_ids = df_meteo["id_municipio"].unique()
     df_estacoes = df_mun_coords[df_mun_coords["id_municipio"].isin(estacoes_ids)].copy()
     
-    # Remover qualquer estação sem coordenadas válidas
+    # Remove any station without valid coordinates
     df_estacoes = df_estacoes.dropna(subset=["latitude", "longitude"])
     
     print(f"Estações climáticas disponíveis: {len(df_estacoes)} municípios com coordenadas")
 
-    # 4. Agregar meteorologia diária em médias regionais
+    # 4. Aggregate daily weather data into regional averages
     print("Agregando meteorologia por estação...")
     df_meteo_agregado = df_meteo.groupby("id_municipio").agg(
         precipitacao_anual_mm=("precipitacao_total_mm", lambda x: x.sum() / 2.0), # Dividido por 2 porque há 2 anos de histórico
@@ -161,10 +161,10 @@ def main():
 
     df_estacoes_clima = pd.merge(df_estacoes, df_meteo_agregado, on="id_municipio", how="inner")
 
-    # 5. Mapear cada município produtor do PAM para a estação meteorológica mais próxima
+    # 5. Map each PAM producer municipality to the nearest weather station
     print("Mapeando a distância geográfica para associar clima a todos os municípios...")
     
-    # Listas para o cálculo de distância
+    # Lists for distance calculation
     coords_estacoes = df_estacoes_clima[["id_municipio", "latitude", "longitude"]].values
     
     municipios_mapeados = []
@@ -175,11 +175,11 @@ def main():
         lon = row["longitude"]
         
         if pd.isna(lat) or pd.isna(lon):
-            # Fallback se não achar coordenadas: usa a primeira estação como padrão (ou nulo)
+            # Fallback when coordinates are not found: use the first station as default (or null)
             municipios_mapeados.append((m_id, None, np.nan))
             continue
             
-        # Calcular distâncias para todas as estações
+        # Calculate distances to every station
         min_dist = float("inf")
         closest_estacao_id = None
         
@@ -198,10 +198,10 @@ def main():
     df_dataset = pd.merge(df_pam, df_mun_coords, on="id_municipio", how="inner")
     df_dataset = pd.merge(df_dataset, df_cult, on="id_cultura", how="inner")
     
-    # Join com proximidade climática
+    # Join with climate proximity
     df_dataset = pd.merge(df_dataset, df_proximidade, on="id_municipio", how="inner")
     
-    # Join com o clima da estação mais próxima
+    # Join with weather data from the nearest station
     df_dataset = pd.merge(
         df_dataset, 
         df_estacoes_clima[["id_municipio", "precipitacao_anual_mm", "temp_max_media", "temp_min_media", "temp_media_anual", "umidade_media_anual"]], 
@@ -211,14 +211,14 @@ def main():
         suffixes=("", "_estacao")
     )
     
-    # Remover coluna extra id_municipio do join do clima
+    # Remove the extra id_municipio column from the weather join
     if "id_municipio_estacao" in df_dataset.columns:
         df_dataset = df_dataset.drop(columns=["id_municipio_estacao"])
 
     # Join com ZARC
     df_dataset = pd.merge(df_dataset, df_zarc, on=["id_municipio", "id_cultura"], how="left")
 
-    # Join com NDVI de satélite
+    # Join with satellite NDVI
     df_dataset = pd.merge(df_dataset, df_ndvi, on=["id_municipio", "ano"], how="left")
     ndvi_max_mean = df_dataset["ndvi_max_safra"].mean()
     ndvi_mean_mean = df_dataset["ndvi_mean_safra"].mean()
@@ -231,7 +231,7 @@ def main():
     df_dataset = pd.merge(df_dataset, df_fert_uf, on="uf", how="left")
     df_dataset["qtd_fertilizantes_uf"] = df_dataset["qtd_fertilizantes_uf"].fillna(0)
 
-    # Join com Preços CONAB
+    # Join with CONAB prices
     df_dataset = pd.merge(df_dataset, df_preco_mun, on=["id_cultura", "id_municipio"], how="left")
     df_dataset = pd.merge(df_dataset, df_preco_uf, on=["id_cultura", "uf"], how="left")
     df_dataset = pd.merge(df_dataset, df_preco_nat, on="id_cultura", how="left")
@@ -247,11 +247,11 @@ def main():
     
     # Produtividade em kg/ha
     # qtde_produzida_ton * 1000 / area_colhida_ha
-    # Tratar divisões por zero ou nulos
+    # Handle divisions by zero or nulls
     df_dataset = df_dataset[df_dataset["area_colhida_ha"] > 0].copy()
     df_dataset["produtividade_kg_ha"] = (df_dataset["qtde_produzida_ton"] * 1000.0) / df_dataset["area_colhida_ha"]
     
-    # Feature região
+    # Region feature
     def get_regiao(uf):
         if uf in ["PR", "SC", "RS"]: return "Sul"
         elif uf in ["SP", "RJ", "MG", "ES"]: return "Sudeste"
@@ -261,10 +261,10 @@ def main():
         
     df_dataset["regiao"] = df_dataset["uf"].apply(get_regiao)
 
-    # Feature Amplitude térmica
+    # Thermal amplitude feature
     df_dataset["amplitude_termica_media"] = df_dataset["temp_max_media"] - df_dataset["temp_min_media"]
 
-    # Imputar ZARC nulo com a média da cultura
+    # Impute null ZARC values with the crop average
     zarc_soja_mean = df_dataset[df_dataset["id_cultura"] == 1]["risco_zarc_medio"].mean()
     zarc_milho_mean = df_dataset[df_dataset["id_cultura"] == 2]["risco_zarc_medio"].mean()
     

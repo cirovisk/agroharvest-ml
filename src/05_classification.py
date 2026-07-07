@@ -11,7 +11,7 @@ from sklearn.ensemble import BaggingClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 
-# Configuração de caminhos
+# Path configuration
 ML_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ML_DIR / "outputs" / "data"
 MODELS_DIR = ML_DIR / "outputs" / "models"
@@ -29,7 +29,7 @@ def main():
     print("ETAPA 4 (Classificação): Modelagem de Desempenho Produtivo")
     print("=" * 60)
 
-    # 1. Carregar dados
+    # 1. Load data
     X_train = load_pkl("X_train_clf.pkl").copy()
     X_test = load_pkl("X_test_clf.pkl").copy()
     X_train_scaled = load_pkl("X_train_clf_scaled.pkl").copy()
@@ -39,7 +39,7 @@ def main():
 
     print(f"Treino: {X_train.shape} | Teste: {X_test.shape}")
 
-    # 2. Definição dos Experimentos
+    # 2. Define experiments
     experiments = {
         "Naive Bayes": {
             "model": GaussianNB(),
@@ -86,11 +86,11 @@ def main():
     for name, exp in experiments.items():
         print(f"\n--- Treinando {name} ---")
         
-        # Selecionar dados (classificadores exigidos na proposta utilizam escala)
+        # Select data (classifiers required by the assignment use scaling)
         X_tr = X_train_scaled if exp["use_scaled"] else X_train
         X_te = X_test_scaled if exp["use_scaled"] else X_test
         
-        # A. Avaliação Base (sem tuning)
+        # A. Baseline evaluation (without tuning)
         print("  Treinando modelo base...")
         base_model = exp["model"]
         base_model.fit(X_tr, y_train)
@@ -103,7 +103,7 @@ def main():
         
         print(f"  [Base] Accuracy: {acc_base:.4f} | F1-Macro: {f1_base:.4f}")
         
-        # B. GridSearchCV para ajuste de hiperparâmetros
+        # B. GridSearchCV for hyperparameter tuning
         print("  Buscando melhores hiperparâmetros (GridSearchCV)...")
         grid_search = GridSearchCV(
             estimator=exp["model"],
@@ -118,7 +118,7 @@ def main():
         
         print(f"  Melhores Parâmetros: {grid_search.best_params_}")
         
-        # Avaliação do melhor modelo
+        # Best model evaluation
         y_pred_best = best_model.predict(X_te)
         acc_best = accuracy_score(y_test, y_pred_best)
         prec_best = precision_score(y_test, y_pred_best, average="macro", zero_division=0)
@@ -127,19 +127,19 @@ def main():
         
         print(f"  [Tuned] Accuracy: {acc_best:.4f} | F1-Macro: {f1_best:.4f}")
         
-        # Salvar o modelo final
+        # Save the final model
         model_path = MODELS_DIR / f"{name.lower().replace(' ', '_')}.pkl"
         with open(model_path, "wb") as f:
             pickle.dump(best_model, f)
             
-        # Salvar métricas para comparação
+        # Save metrics for comparison
         metrics_summary[name] = {
             "base": {"accuracy": acc_base, "precision": prec_base, "recall": rec_base, "f1_macro": f1_base},
             "tuned": {"accuracy": acc_best, "precision": prec_best, "recall": rec_best, "f1_macro": f1_best},
             "best_params": grid_search.best_params_
         }
 
-    # 3. Salvar métricas consolidadas em JSON
+    # 3. Save consolidated metrics as JSON
     metrics_path = RESULTS_DIR / "classification_metrics.json"
     with open(metrics_path, "w") as f:
         json.dump(metrics_summary, f, indent=4)
