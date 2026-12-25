@@ -30,10 +30,10 @@ Geospatial integration is implemented with the Haversine distance to match munic
 
 ## Results
 
-Models were evaluated with 5-fold cross-validation and GridSearchCV.
+Models were evaluated with 5-fold cross-validation and GridSearchCV (`outputs/results/`):
 
-- In regression, Random Forest Regressor delivered the best overall performance.
-- In classification, k-NN achieved the best accuracy.
+- **Regression (yield in kg/ha):** **Random Forest Regressor** delivered the best overall performance (**R² = 0.805**, MAE = 610 kg/ha, RMSE = 893 kg/ha), followed by **XGBoost Regressor** (**R² = 0.794**, MAE = 626 kg/ha) and **MLP Regressor** (R² = 0.710).
+- **Multiclass classification:** **MLP Classifier** achieved the best accuracy (**69.2%**, F1-macro = 0.688), followed by **Bagging MLP** (68.0%), **k-NN** (66.7%), and **Naive Bayes** (51.7%).
 
 ## How to run
 
