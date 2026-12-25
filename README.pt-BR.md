@@ -30,10 +30,10 @@ Foi implementada integração geoespacial com distância de Haversine para assoc
 
 ## Resultados
 
-Os modelos foram avaliados com validação cruzada 5-fold e GridSearchCV.
+Os modelos foram avaliados com validação cruzada 5-fold e GridSearchCV (`outputs/results/`):
 
-- Na regressão, o Random Forest Regressor obteve o melhor desempenho geral.
-- Na classificação, o k-NN apresentou a melhor acurácia.
+- **Regressão (produtividade em kg/ha):** **Random Forest Regressor** obteve o melhor desempenho geral (**R² = 0,805**, MAE = 610 kg/ha, RMSE = 893 kg/ha), seguido por **XGBoost Regressor** (**R² = 0,794**, MAE = 626 kg/ha) e **MLP Regressor** (R² = 0,710).
+- **Classificação multiclasse:** **MLP Classifier** apresentou a melhor acurácia (**69,2%**, F1-macro = 0,688), seguido por **Bagging MLP** (68,0%), **k-NN** (66,7%) e **Naive Bayes** (51,7%).
 
 ## Como executar
 
